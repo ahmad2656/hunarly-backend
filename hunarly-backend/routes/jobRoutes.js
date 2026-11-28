@@ -6,6 +6,7 @@ const {
   deleteJob,
   getJobs,
   getJobById,
+  getJobMatch,
 } = require("../controllers/jobController");
 const {
   createJobValidator,
@@ -24,6 +25,7 @@ router.get("/", getJobs);
 router.post("/", employerOnly, createJobValidator, validateRequest, createJob);
 
 router.get("/mine", employerOnly, getMyJobs);
+router.get("/:id/match", protect, authorize(ROLES.SEEKER), getJobMatch);
 
 router.get("/:id", getJobById);
 router.put(

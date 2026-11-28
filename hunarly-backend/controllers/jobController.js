@@ -1,3 +1,5 @@
+const SeekerProfile = require("../models/SeekerProfile");
+const { calculateMatch } = require("../services/matchScore");
 const Job = require("../models/Job");
 const Company = require("../models/Company");
 const asyncHandler = require("../middleware/asyncHandler");
@@ -113,18 +115,16 @@ exports.getJobs = asyncHandler(async (req, res) => {
     Job.countDocuments(filter),
   ]);
 
-  res
-    .status(200)
-    .json(
-      ApiResponse(
-        200,
-        {
-          jobs,
-          pagination: { page, limit, total, pages: Math.ceil(total / limit) },
-        },
-        "Jobs fetched successfully",
-      ),
-    );
+  res.status(200).json(
+    ApiResponse(
+      200,
+      {
+        jobs,
+        pagination: { page, limit, total, pages: Math.ceil(total / limit) },
+      },
+      "Jobs fetched successfully",
+    ),
+  );
 });
 
 exports.getJobById = asyncHandler(async (req, res) => {
@@ -134,4 +134,28 @@ exports.getJobById = asyncHandler(async (req, res) => {
   if (!job) throw ApiError(404, "Job not found");
 
   res.status(200).json(ApiResponse(200, { job }, "Job fetched successfully"));
+});
+exports.getJobMatch = asyncHandler(async (req, res) => {
+  const job = await Job.findById(req.params.id);
+  if (!job) throw ApiError(404, "Job not found");
+
+  const profile = await SeekerProfile.findOne({ user: req.user._id });
+  if (!profile) {
+    throw ApiError(400, "Please complete your profile to see your match");
+  }
+
+  const match = calculateMatch(profile, job);
+
+  const gaps = {
+    experience:
+      profile.experienceYears < job.minExperience
+        ? { required: job.minExperience, yours: profile.experienceYears }
+        : null,
+    salary:
+      profile.expectedSalary && profile.expectedSalary > job.salaryMax
+        ? { expected: profile.expectedSalary, offered: job.salaryMax }
+        : null,
+  };
+
+  res.status(200).json(ApiResponse(200, { match, gaps }, "Match calculated"));
 });
