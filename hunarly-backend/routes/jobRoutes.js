@@ -1,0 +1,32 @@
+const express = require("express");
+const {
+  createJob,
+  getMyJobs,
+  updateJob,
+  deleteJob,
+} = require("../controllers/jobController");
+const {
+  createJobValidator,
+  updateJobValidator,
+} = require("../validators/jobValidator");
+const validateRequest = require("../middleware/validateRequest");
+const protect = require("../middleware/authMiddleware");
+const authorize = require("../middleware/authorize");
+const { ROLES } = require("../utils/constants");
+
+const router = express.Router();
+
+const employerOnly = [protect, authorize(ROLES.EMPLOYER)];
+
+router.post("/", employerOnly, createJobValidator, validateRequest, createJob);
+router.get("/mine", employerOnly, getMyJobs);
+router.put(
+  "/:id",
+  employerOnly,
+  updateJobValidator,
+  validateRequest,
+  updateJob,
+);
+router.delete("/:id", employerOnly, deleteJob);
+
+module.exports = router;
