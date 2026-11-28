@@ -3,6 +3,8 @@ const Company = require("../models/Company");
 const asyncHandler = require("../middleware/asyncHandler");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
+const escapeRegex = require("../utils/escapeRegex");
+const normalizeList = require("../utils/normalizeList");
 
 const EDITABLE_FIELDS = [
   "title",
@@ -18,6 +20,9 @@ const EDITABLE_FIELDS = [
   "deadline",
   "status",
 ];
+
+const COMPANY_FIELDS =
+  "name logo location industry size isVerified responseStats";
 
 const pickFields = (body) => {
   const data = {};
@@ -71,4 +76,62 @@ exports.deleteJob = asyncHandler(async (req, res) => {
   if (!job) throw ApiError(404, "Job not found");
 
   res.status(200).json(ApiResponse(200, null, "Job deleted successfully"));
+});
+
+exports.getJobs = asyncHandler(async (req, res) => {
+  const { search, location, jobType, skills, remote, minSalary } = req.query;
+
+  const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 50);
+
+  const filter = {
+    status: "open",
+    $or: [
+      { deadline: { $exists: false } },
+      { deadline: null },
+      { deadline: { $gt: new Date() } },
+    ],
+  };
+
+  if (search) {
+    const regex = new RegExp(escapeRegex(search.trim()), "i");
+    filter.$and = [{ $or: [{ title: regex }, { skills: regex }] }];
+  }
+  if (location) filter.location = location.trim().toLowerCase();
+  if (jobType) filter.jobType = jobType;
+  if (remote === "true") filter.isRemote = true;
+  if (minSalary) filter.salaryMax = { $gte: Number(minSalary) };
+  if (skills) filter.skills = { $in: normalizeList(skills.split(",")) };
+
+  const [jobs, total] = await Promise.all([
+    Job.find(filter)
+      .select("-employer")
+      .populate("company", COMPANY_FIELDS)
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit),
+    Job.countDocuments(filter),
+  ]);
+
+  res
+    .status(200)
+    .json(
+      ApiResponse(
+        200,
+        {
+          jobs,
+          pagination: { page, limit, total, pages: Math.ceil(total / limit) },
+        },
+        "Jobs fetched successfully",
+      ),
+    );
+});
+
+exports.getJobById = asyncHandler(async (req, res) => {
+  const job = await Job.findById(req.params.id)
+    .select("-employer")
+    .populate("company", COMPANY_FIELDS);
+  if (!job) throw ApiError(404, "Job not found");
+
+  res.status(200).json(ApiResponse(200, { job }, "Job fetched successfully"));
 });

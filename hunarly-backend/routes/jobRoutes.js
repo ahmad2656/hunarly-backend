@@ -4,6 +4,8 @@ const {
   getMyJobs,
   updateJob,
   deleteJob,
+  getJobs,
+  getJobById,
 } = require("../controllers/jobController");
 const {
   createJobValidator,
@@ -18,8 +20,12 @@ const router = express.Router();
 
 const employerOnly = [protect, authorize(ROLES.EMPLOYER)];
 
+router.get("/", getJobs);
 router.post("/", employerOnly, createJobValidator, validateRequest, createJob);
+
 router.get("/mine", employerOnly, getMyJobs);
+
+router.get("/:id", getJobById);
 router.put(
   "/:id",
   employerOnly,
