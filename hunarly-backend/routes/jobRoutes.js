@@ -7,6 +7,7 @@ const {
   getJobs,
   getJobById,
   getJobMatch,
+  getRecommendedJobs,
 } = require("../controllers/jobController");
 const {
   createJobValidator,
@@ -20,12 +21,15 @@ const { ROLES } = require("../utils/constants");
 const router = express.Router();
 
 const employerOnly = [protect, authorize(ROLES.EMPLOYER)];
+const seekerOnly = [protect, authorize(ROLES.SEEKER)];
 
 router.get("/", getJobs);
 router.post("/", employerOnly, createJobValidator, validateRequest, createJob);
 
 router.get("/mine", employerOnly, getMyJobs);
-router.get("/:id/match", protect, authorize(ROLES.SEEKER), getJobMatch);
+router.get("/recommended", seekerOnly, getRecommendedJobs);
+
+router.get("/:id/match", seekerOnly, getJobMatch);
 
 router.get("/:id", getJobById);
 router.put(

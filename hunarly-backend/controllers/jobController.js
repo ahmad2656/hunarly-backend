@@ -159,3 +159,47 @@ exports.getJobMatch = asyncHandler(async (req, res) => {
 
   res.status(200).json(ApiResponse(200, { match, gaps }, "Match calculated"));
 });
+const RECOMMEND_MIN_SCORE = 40;
+const RECOMMEND_LIMIT = 10;
+const CANDIDATE_POOL = 200;
+
+exports.getRecommendedJobs = asyncHandler(async (req, res) => {
+  const profile = await SeekerProfile.findOne({ user: req.user._id });
+  if (!profile || profile.skills.length === 0) {
+    throw ApiError(
+      400,
+      "Add your skills to your profile to get recommendations",
+    );
+  }
+
+  const candidates = await Job.find({
+    status: "open",
+    skills: { $in: profile.skills },
+    $or: [
+      { deadline: { $exists: false } },
+      { deadline: null },
+      { deadline: { $gt: new Date() } },
+    ],
+  })
+    .select("-employer")
+    .populate("company", COMPANY_FIELDS)
+    .sort({ createdAt: -1 })
+    .limit(CANDIDATE_POOL);
+
+  const recommended = candidates
+    .map((job) => {
+      const match = calculateMatch(profile, job);
+      return {
+        job,
+        matchScore: match.score,
+        missingSkills: match.missingSkills,
+      };
+    })
+    .filter((item) => item.matchScore >= RECOMMEND_MIN_SCORE)
+    .sort((a, b) => b.matchScore - a.matchScore)
+    .slice(0, RECOMMEND_LIMIT);
+
+  res
+    .status(200)
+    .json(ApiResponse(200, { jobs: recommended }, "Recommended jobs fetched"));
+});
