@@ -8,6 +8,7 @@ const {
   getJobById,
   getJobMatch,
   getRecommendedJobs,
+  getSimilarJobs,
 } = require("../controllers/jobController");
 const {
   createJobValidator,
@@ -30,6 +31,7 @@ router.get("/mine", employerOnly, getMyJobs);
 router.get("/recommended", seekerOnly, getRecommendedJobs);
 
 router.get("/:id/match", seekerOnly, getJobMatch);
+router.get("/:id/similar", getSimilarJobs);
 
 router.get("/:id", getJobById);
 router.put(

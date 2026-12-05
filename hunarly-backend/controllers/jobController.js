@@ -203,3 +203,56 @@ exports.getRecommendedJobs = asyncHandler(async (req, res) => {
     .status(200)
     .json(ApiResponse(200, { jobs: recommended }, "Recommended jobs fetched"));
 });
+
+const SIMILAR_LIMIT = 5;
+const SIMILAR_POOL = 50;
+
+exports.getSimilarJobs = asyncHandler(async (req, res) => {
+  const job = await Job.findById(req.params.id);
+  if (!job) throw ApiError(404, "Job not found");
+
+  const titleWords = job.title
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((word) => word.length > 2);
+
+  const candidates = await Job.find({
+    _id: { $ne: job._id },
+    status: "open",
+    skills: { $in: job.skills },
+    $or: [
+      { deadline: { $exists: false } },
+      { deadline: null },
+      { deadline: { $gt: new Date() } },
+    ],
+  })
+    .select("-employer")
+    .populate("company", COMPANY_FIELDS)
+    .sort({ createdAt: -1 })
+    .limit(SIMILAR_POOL);
+
+  const jobSkills = new Set(job.skills);
+
+  const similar = candidates
+    .map((candidate) => {
+      const shared = candidate.skills.filter((s) => jobSkills.has(s)).length;
+      const union = new Set([...job.skills, ...candidate.skills]).size;
+      const skillScore = (shared / union) * 80;
+
+      const candidateTitle = candidate.title.toLowerCase();
+      const titleScore = titleWords.some((w) => candidateTitle.includes(w))
+        ? 20
+        : 0;
+
+      return {
+        job: candidate,
+        similarity: Math.round(skillScore + titleScore),
+      };
+    })
+    .sort((a, b) => b.similarity - a.similarity)
+    .slice(0, SIMILAR_LIMIT);
+
+  res
+    .status(200)
+    .json(ApiResponse(200, { jobs: similar }, "Similar jobs fetched"));
+});

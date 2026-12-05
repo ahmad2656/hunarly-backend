@@ -15,11 +15,22 @@ const EDUCATION_LEVELS = [
   "other",
 ];
 
-const JWT_EXPIRY = "7d";
-
 const COMPANY_SIZES = ["1-10", "11-50", "51-200", "201-500", "500+"];
 
 const JOB_STATUS = ["open", "closed"];
+
+const APPLICATION_STATUS = [
+  "applied",
+  "shortlisted",
+  "interview",
+  "hired",
+  "rejected",
+  "closed",
+];
+
+const EMPLOYER_STATUSES = ["shortlisted", "interview", "hired", "rejected"];
+
+const JWT_EXPIRY = "7d";
 
 module.exports = {
   ROLES,
@@ -27,5 +38,7 @@ module.exports = {
   EDUCATION_LEVELS,
   COMPANY_SIZES,
   JOB_STATUS,
+  APPLICATION_STATUS,
+  EMPLOYER_STATUSES,
   JWT_EXPIRY,
 };
