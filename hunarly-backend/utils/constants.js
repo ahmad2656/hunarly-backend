@@ -30,6 +30,12 @@ const APPLICATION_STATUS = [
 
 const EMPLOYER_STATUSES = ["shortlisted", "interview", "hired", "rejected"];
 
+const NOTIFICATION_TYPES = [
+  "recommendedJob",
+  "newApplication",
+  "applicationStatus",
+];
+
 const JWT_EXPIRY = "7d";
 
 module.exports = {
@@ -40,5 +46,6 @@ module.exports = {
   JOB_STATUS,
   APPLICATION_STATUS,
   EMPLOYER_STATUSES,
+  NOTIFICATION_TYPES,
   JWT_EXPIRY,
 };

@@ -7,16 +7,18 @@ const morgan = require("morgan");
 const cookieParser = require("cookie-parser");
 
 const connectDB = require("./config/db");
+const { initSocket } = require("./sockets");
 const sanitizeInput = require("./middleware/sanitizeInput");
 const { generalLimiter } = require("./middleware/rateLimiter");
 const notFound = require("./middleware/notFound");
 const errorHandler = require("./middleware/errorHandler");
 const ApiResponse = require("./utils/ApiResponse");
 const authRoutes = require("./routes/authRoutes");
-const companyRoutes = require("./routes/companyRoutes");
 const seekerRoutes = require("./routes/seekerRoutes");
+const companyRoutes = require("./routes/companyRoutes");
 const jobRoutes = require("./routes/jobRoutes");
 const applicationRoutes = require("./routes/applicationRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
 
 const app = express();
 
@@ -44,7 +46,7 @@ app.get("/api/health", (req, res) => {
   res.status(200).json(ApiResponse(200, null, "Hunarly API is running"));
 });
 
-// Rate limiter is placed after /health so uptime checks are never blocked.
+// Mounted after /health so uptime checks are never rate limited.
 app.use("/api", generalLimiter);
 
 app.use("/api/auth", authRoutes);
@@ -52,13 +54,16 @@ app.use("/api/seeker", seekerRoutes);
 app.use("/api/companies", companyRoutes);
 app.use("/api/jobs", jobRoutes);
 app.use("/api/applications", applicationRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 // Must stay last: unmatched routes, then the central error handler.
 app.use(notFound);
 app.use(errorHandler);
 
-// Socket.io needs the raw HTTP server, not the Express app.
+// Socket.io attaches to the raw HTTP server, not the Express app.
 const server = http.createServer(app);
+initSocket(server, allowedOrigins);
+
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {

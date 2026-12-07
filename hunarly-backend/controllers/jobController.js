@@ -1,5 +1,4 @@
 const SeekerProfile = require("../models/SeekerProfile");
-const { calculateMatch } = require("../services/matchScore");
 const Job = require("../models/Job");
 const Company = require("../models/Company");
 const asyncHandler = require("../middleware/asyncHandler");
@@ -7,6 +6,8 @@ const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
 const escapeRegex = require("../utils/escapeRegex");
 const normalizeList = require("../utils/normalizeList");
+const { calculateMatch } = require("../services/matchScore");
+const { notify } = require("../services/notificationService");
 
 const EDITABLE_FIELDS = [
   "title",
@@ -26,6 +27,13 @@ const EDITABLE_FIELDS = [
 const COMPANY_FIELDS =
   "name logo location industry size isVerified responseStats";
 
+const RECOMMEND_MIN_SCORE = 40;
+const RECOMMEND_LIMIT = 10;
+const CANDIDATE_POOL = 200;
+const SIMILAR_LIMIT = 5;
+const SIMILAR_POOL = 50;
+const NOTIFY_MIN_SCORE = 60;
+
 const pickFields = (body) => {
   const data = {};
   EDITABLE_FIELDS.forEach((field) => {
@@ -33,6 +41,15 @@ const pickFields = (body) => {
   });
   return data;
 };
+
+const activeJobFilter = () => ({
+  status: "open",
+  $or: [
+    { deadline: { $exists: false } },
+    { deadline: null },
+    { deadline: { $gt: new Date() } },
+  ],
+});
 
 exports.createJob = asyncHandler(async (req, res) => {
   const company = await Company.findOne({ owner: req.user._id });
@@ -49,6 +66,23 @@ exports.createJob = asyncHandler(async (req, res) => {
     company: company._id,
   });
 
+  // Narrow candidates in MongoDB first, then score only those in JS.
+  const matchingProfiles = await SeekerProfile.find({
+    skills: { $in: job.skills },
+  }).select("user skills location preferredLocations preferredJobTypes");
+
+  for (const profile of matchingProfiles) {
+    const { score } = calculateMatch(profile, job);
+    if (score >= NOTIFY_MIN_SCORE) {
+      await notify(
+        profile.user,
+        "recommendedJob",
+        `New job matches your profile: ${job.title} (${score}% match)`,
+        `/jobs/${job._id}`,
+      );
+    }
+  }
+
   res.status(201).json(ApiResponse(201, { job }, "Job posted successfully"));
 });
 
@@ -64,6 +98,7 @@ exports.updateJob = asyncHandler(async (req, res) => {
   const job = await Job.findOne({ _id: req.params.id, employer: req.user._id });
   if (!job) throw ApiError(404, "Job not found");
 
+  // save() instead of findByIdAndUpdate so setters and validators run.
   job.set(pickFields(req.body));
   await job.save();
 
@@ -86,14 +121,7 @@ exports.getJobs = asyncHandler(async (req, res) => {
   const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
   const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 50);
 
-  const filter = {
-    status: "open",
-    $or: [
-      { deadline: { $exists: false } },
-      { deadline: null },
-      { deadline: { $gt: new Date() } },
-    ],
-  };
+  const filter = activeJobFilter();
 
   if (search) {
     const regex = new RegExp(escapeRegex(search.trim()), "i");
@@ -135,6 +163,7 @@ exports.getJobById = asyncHandler(async (req, res) => {
 
   res.status(200).json(ApiResponse(200, { job }, "Job fetched successfully"));
 });
+
 exports.getJobMatch = asyncHandler(async (req, res) => {
   const job = await Job.findById(req.params.id);
   if (!job) throw ApiError(404, "Job not found");
@@ -159,9 +188,6 @@ exports.getJobMatch = asyncHandler(async (req, res) => {
 
   res.status(200).json(ApiResponse(200, { match, gaps }, "Match calculated"));
 });
-const RECOMMEND_MIN_SCORE = 40;
-const RECOMMEND_LIMIT = 10;
-const CANDIDATE_POOL = 200;
 
 exports.getRecommendedJobs = asyncHandler(async (req, res) => {
   const profile = await SeekerProfile.findOne({ user: req.user._id });
@@ -173,13 +199,8 @@ exports.getRecommendedJobs = asyncHandler(async (req, res) => {
   }
 
   const candidates = await Job.find({
-    status: "open",
+    ...activeJobFilter(),
     skills: { $in: profile.skills },
-    $or: [
-      { deadline: { $exists: false } },
-      { deadline: null },
-      { deadline: { $gt: new Date() } },
-    ],
   })
     .select("-employer")
     .populate("company", COMPANY_FIELDS)
@@ -204,9 +225,6 @@ exports.getRecommendedJobs = asyncHandler(async (req, res) => {
     .json(ApiResponse(200, { jobs: recommended }, "Recommended jobs fetched"));
 });
 
-const SIMILAR_LIMIT = 5;
-const SIMILAR_POOL = 50;
-
 exports.getSimilarJobs = asyncHandler(async (req, res) => {
   const job = await Job.findById(req.params.id);
   if (!job) throw ApiError(404, "Job not found");
@@ -217,14 +235,9 @@ exports.getSimilarJobs = asyncHandler(async (req, res) => {
     .filter((word) => word.length > 2);
 
   const candidates = await Job.find({
+    ...activeJobFilter(),
     _id: { $ne: job._id },
-    status: "open",
     skills: { $in: job.skills },
-    $or: [
-      { deadline: { $exists: false } },
-      { deadline: null },
-      { deadline: { $gt: new Date() } },
-    ],
   })
     .select("-employer")
     .populate("company", COMPANY_FIELDS)

@@ -6,6 +6,7 @@ const asyncHandler = require("../middleware/asyncHandler");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
 const { calculateMatch } = require("../services/matchScore");
+const { notify } = require("../services/notificationService");
 
 exports.applyToJob = asyncHandler(async (req, res) => {
   const job = await Job.findById(req.params.jobId);
@@ -38,9 +39,18 @@ exports.applyToJob = asyncHandler(async (req, res) => {
     missingSkills: match.missingSkills,
   });
 
+  // $inc is atomic, so concurrent applications never corrupt the counter.
   await Company.updateOne(
     { _id: job.company },
     { $inc: { "responseStats.totalApplications": 1 } },
+  );
+
+  const company = await Company.findById(job.company);
+  await notify(
+    company.owner,
+    "newApplication",
+    `New application for ${job.title} (${match.score}% match)`,
+    `/jobs/${job._id}/applications`,
   );
 
   res
@@ -68,8 +78,9 @@ exports.getJobApplications = asyncHandler(async (req, res) => {
 
   const filter = { job: job._id };
   if (req.query.status) filter.status = req.query.status;
-  if (req.query.minScore)
+  if (req.query.minScore) {
     filter.matchScore = { $gte: Number(req.query.minScore) };
+  }
 
   const applications = await Application.find(filter)
     .populate("seeker", "name email")
@@ -83,7 +94,7 @@ exports.getJobApplications = asyncHandler(async (req, res) => {
 exports.updateApplicationStatus = asyncHandler(async (req, res) => {
   const application = await Application.findById(req.params.id).populate(
     "job",
-    "employer",
+    "employer title",
   );
   if (
     !application ||
@@ -94,6 +105,7 @@ exports.updateApplicationStatus = asyncHandler(async (req, res) => {
 
   application.status = req.body.status;
 
+  // Response stats only count the first employer action on an application.
   if (!application.respondedAt) {
     application.respondedAt = new Date();
     const hours =
@@ -112,6 +124,13 @@ exports.updateApplicationStatus = asyncHandler(async (req, res) => {
   }
 
   await application.save();
+
+  await notify(
+    application.seeker,
+    "applicationStatus",
+    `Your application for ${application.job.title} was marked ${application.status}`,
+    "/applications",
+  );
 
   res
     .status(200)
