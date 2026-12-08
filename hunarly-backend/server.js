@@ -19,6 +19,7 @@ const companyRoutes = require("./routes/companyRoutes");
 const jobRoutes = require("./routes/jobRoutes");
 const applicationRoutes = require("./routes/applicationRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
+const challengeRoutes = require("./routes/challengeRoutes");
 
 const app = express();
 
@@ -26,8 +27,6 @@ const allowedOrigins = (process.env.CLIENT_URL || "")
   .split(",")
   .map((url) => url.trim());
 
-// Hosting platforms sit behind a proxy; without this, the rate limiter
-// would treat every user as the same IP.
 app.set("trust proxy", 1);
 
 app.use(helmet());
@@ -46,7 +45,6 @@ app.get("/api/health", (req, res) => {
   res.status(200).json(ApiResponse(200, null, "Hunarly API is running"));
 });
 
-// Mounted after /health so uptime checks are never rate limited.
 app.use("/api", generalLimiter);
 
 app.use("/api/auth", authRoutes);
@@ -55,12 +53,11 @@ app.use("/api/companies", companyRoutes);
 app.use("/api/jobs", jobRoutes);
 app.use("/api/applications", applicationRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/challenges", challengeRoutes);
 
-// Must stay last: unmatched routes, then the central error handler.
 app.use(notFound);
 app.use(errorHandler);
 
-// Socket.io attaches to the raw HTTP server, not the Express app.
 const server = http.createServer(app);
 initSocket(server, allowedOrigins);
 

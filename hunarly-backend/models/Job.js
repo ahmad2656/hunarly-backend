@@ -87,6 +87,33 @@ const jobSchema = new mongoose.Schema(
       enum: JOB_STATUS,
       default: "open",
     },
+    challenge: {
+      type: [
+        {
+          question: {
+            type: String,
+            required: true,
+            trim: true,
+            maxlength: 300,
+          },
+          options: {
+            type: [String],
+            validate: [
+              (opts) => opts.length === 4,
+              "Each question needs exactly 4 options",
+            ],
+          },
+          correctIndex: { type: Number, required: true, min: 0, max: 3 },
+          _id: false,
+        },
+      ],
+      default: [],
+      select: false,
+      validate: [
+        (list) => list.length === 0 || list.length === 5,
+        "A challenge must have exactly 5 questions",
+      ],
+    },
   },
   { timestamps: true },
 );

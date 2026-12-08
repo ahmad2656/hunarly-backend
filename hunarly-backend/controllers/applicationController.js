@@ -2,14 +2,18 @@ const Application = require("../models/Application");
 const Job = require("../models/Job");
 const Company = require("../models/Company");
 const SeekerProfile = require("../models/SeekerProfile");
+const ChallengeAttempt = require("../models/ChallengeAttempt");
 const asyncHandler = require("../middleware/asyncHandler");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
 const { calculateMatch } = require("../services/matchScore");
 const { notify } = require("../services/notificationService");
 
+const MATCH_WEIGHT = 0.7;
+const TEST_WEIGHT = 0.3;
+
 exports.applyToJob = asyncHandler(async (req, res) => {
-  const job = await Job.findById(req.params.jobId);
+  const job = await Job.findById(req.params.jobId).select("+challenge");
   if (!job) throw ApiError(404, "Job not found");
 
   const expired = job.deadline && job.deadline < new Date();
@@ -28,7 +32,24 @@ exports.applyToJob = asyncHandler(async (req, res) => {
   });
   if (existing) throw ApiError(409, "You have already applied to this job");
 
+  // Jobs with a challenge require a submitted attempt before applying.
+  let testScore = null;
+  if (job.challenge.length > 0) {
+    const attempt = await ChallengeAttempt.findOne({
+      job: job._id,
+      seeker: req.user._id,
+    });
+    if (!attempt || !attempt.submittedAt) {
+      throw ApiError(400, "Complete the skill challenge before applying");
+    }
+    testScore = attempt.score;
+  }
+
   const match = calculateMatch(profile, job);
+  const finalScore =
+    testScore === null
+      ? match.score
+      : Math.round(match.score * MATCH_WEIGHT + testScore * TEST_WEIGHT);
 
   const application = await Application.create({
     job: job._id,
@@ -37,6 +58,8 @@ exports.applyToJob = asyncHandler(async (req, res) => {
     coverNote: req.body.coverNote,
     matchScore: match.score,
     missingSkills: match.missingSkills,
+    testScore,
+    finalScore,
   });
 
   // $inc is atomic, so concurrent applications never corrupt the counter.
@@ -49,7 +72,7 @@ exports.applyToJob = asyncHandler(async (req, res) => {
   await notify(
     company.owner,
     "newApplication",
-    `New application for ${job.title} (${match.score}% match)`,
+    `New application for ${job.title} (${finalScore}% score)`,
     `/jobs/${job._id}/applications`,
   );
 
@@ -84,7 +107,7 @@ exports.getJobApplications = asyncHandler(async (req, res) => {
 
   const applications = await Application.find(filter)
     .populate("seeker", "name email")
-    .sort({ matchScore: -1, createdAt: -1 });
+    .sort({ finalScore: -1, matchScore: -1, createdAt: -1 });
 
   res
     .status(200)

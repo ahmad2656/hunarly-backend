@@ -69,6 +69,23 @@ const rules = (isCreate) => {
       .optional()
       .isIn(JOB_STATUS)
       .withMessage("Status must be open or closed"),
+    body("challenge")
+      .optional()
+      .isArray({ min: 5, max: 5 })
+      .withMessage("Challenge must have exactly 5 questions"),
+    body("challenge.*.question")
+      .optional()
+      .trim()
+      .notEmpty()
+      .withMessage("Each question needs text"),
+    body("challenge.*.options")
+      .optional()
+      .isArray({ min: 4, max: 4 })
+      .withMessage("Each question needs exactly 4 options"),
+    body("challenge.*.correctIndex")
+      .optional()
+      .isInt({ min: 0, max: 3 })
+      .withMessage("correctIndex must be between 0 and 3"),
   ];
 };
 

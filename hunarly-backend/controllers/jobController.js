@@ -22,6 +22,7 @@ const EDITABLE_FIELDS = [
   "salaryMax",
   "deadline",
   "status",
+  "challenge",
 ];
 
 const COMPANY_FIELDS =
