@@ -18,7 +18,6 @@ const EDUCATION_LEVELS = [
 const COMPANY_SIZES = ["1-10", "11-50", "51-200", "201-500", "500+"];
 
 const JOB_STATUS = ["open", "closed"];
-
 const APPLICATION_STATUS = [
   "applied",
   "shortlisted",
@@ -34,6 +33,8 @@ const NOTIFICATION_TYPES = [
   "recommendedJob",
   "newApplication",
   "applicationStatus",
+  "applicationReminder",
+  "applicationClosed",
 ];
 
 const JWT_EXPIRY = "7d";

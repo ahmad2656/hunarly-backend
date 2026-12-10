@@ -48,6 +48,10 @@ const applicationSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    reminderSentAt: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true },
 );
@@ -56,5 +60,6 @@ applicationSchema.index({ job: 1, seeker: 1 }, { unique: true });
 applicationSchema.index({ job: 1, matchScore: -1 });
 applicationSchema.index({ job: 1, finalScore: -1 });
 applicationSchema.index({ seeker: 1, createdAt: -1 });
+applicationSchema.index({ status: 1, respondedAt: 1, createdAt: 1 });
 
 module.exports = mongoose.model("Application", applicationSchema);
