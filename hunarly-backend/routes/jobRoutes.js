@@ -18,6 +18,9 @@ const validateRequest = require("../middleware/validateRequest");
 const protect = require("../middleware/authMiddleware");
 const authorize = require("../middleware/authorize");
 const { ROLES } = require("../utils/constants");
+const {
+  getRecommendedCandidates,
+} = require("../controllers/candidateController");
 
 const router = express.Router();
 
@@ -40,6 +43,11 @@ router.put(
   updateJobValidator,
   validateRequest,
   updateJob,
+);
+router.get(
+  "/:id/recommended-candidates",
+  employerOnly,
+  getRecommendedCandidates,
 );
 router.delete("/:id", employerOnly, deleteJob);
 
