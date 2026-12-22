@@ -1,0 +1,47 @@
+// Colors
+$color-ink: #0f1528;
+$color-ink-2: #161e36;
+$color-ink-3: #1e2843;
+$color-line: #2b3654;
+$color-gold: #f4b740;
+$color-gold-light: #ffcd66;
+$color-gold-shadow: #b9841f;
+$color-mint: #3ddc97;
+$color-paper: #eef0ff;
+$color-muted: #9aa3bd;
+$color-error: #ff6b6b;
+
+// Typography (clamp = min, fluid, max: scales with the screen width)
+$font-display: "Bricolage Grotesque", system-ui, sans-serif;
+$font-body:
+  "Manrope",
+  system-ui,
+  -apple-system,
+  "Segoe UI",
+  sans-serif;
+$font-size-sm: 0.875rem;
+$font-size-base: 1rem;
+$font-size-lg: 1.25rem;
+$font-size-xl: clamp(1.6rem, 1.2rem + 1.5vw, 2rem);
+$font-size-hero: clamp(2rem, 1.2rem + 2.2vw, 2.75rem);
+
+// Spacing
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 40px;
+
+// Shape and depth
+$radius-sm: 8px;
+$radius: 12px;
+$radius-lg: 20px;
+$radius-pill: 999px;
+$shadow-lg: 0 30px 60px rgba(0, 0, 0, 0.45);
+$shadow-float: 0 18px 30px rgba(0, 0, 0, 0.35);
+$transition: 0.2s ease;
+
+// Breakpoints
+$breakpoint-small: 360px;
+$breakpoint-mobile: 640px;
+$breakpoint-tablet: 960px;

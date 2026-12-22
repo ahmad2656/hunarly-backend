@@ -1,0 +1,288 @@
+@use "../abstracts" as *;
+
+.auth {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  min-height: 100vh;
+
+  @include respond($breakpoint-tablet) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Left side: brand, pitch and the 3D match card
+.auth-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: $spacing-xl 56px;
+  overflow: hidden;
+  background: radial-gradient(110% 70% at 15% 0%, #1d2a52 0%, $color-ink 62%);
+
+  @include respond($breakpoint-tablet) {
+    display: none;
+  }
+}
+
+.auth-floor {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: -10%;
+  height: 70%;
+  background-image:
+    linear-gradient(rgba($color-gold, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba($color-gold, 0.18) 1px, transparent 1px);
+  background-size: 56px 56px;
+  transform: perspective(600px) rotateX(62deg);
+  transform-origin: center top;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 35%,
+    #000 70%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 35%,
+    #000 70%,
+    transparent 100%
+  );
+}
+
+.auth-brand {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  span {
+    font-family: $font-display;
+    font-weight: 700;
+    font-size: 22px;
+  }
+}
+
+.auth-pitch {
+  position: relative;
+  z-index: 2;
+  max-width: 440px;
+
+  h1 {
+    font-size: $font-size-hero;
+    line-height: 1.08;
+    margin-bottom: 14px;
+  }
+
+  p {
+    font-size: $font-size-base;
+  }
+}
+
+.auth-scene {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding: 20px 0 30px;
+  perspective: 1100px;
+}
+
+.match-card {
+  width: 380px;
+  max-width: 100%;
+  padding: 26px;
+  border-radius: $radius-lg;
+  background: linear-gradient(
+    160deg,
+    rgba(33, 44, 74, 0.96),
+    rgba(22, 30, 54, 0.96)
+  );
+  border: 1px solid $color-line;
+  box-shadow:
+    $shadow-lg,
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x, 12deg)) rotateY(var(--tilt-y, -16deg))
+    rotateZ(1.5deg);
+  transition: transform 0.3s ease-out;
+
+  h3 {
+    font-size: 19px;
+  }
+
+  small {
+    color: $color-muted;
+    font-size: 13px;
+  }
+}
+
+.match-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.match-ring {
+  @include flex-center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: conic-gradient(
+    $color-mint calc(var(--progress, 0) * 1%),
+    rgba(255, 255, 255, 0.08) 0
+  );
+  transform: translateZ(40px);
+
+  b {
+    @include flex-center;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: $color-ink-2;
+    font-size: 15px;
+  }
+}
+
+.match-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+  transform: translateZ(20px);
+}
+
+.skill-chip {
+  padding: 6px 11px;
+  border-radius: $radius-pill;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid;
+
+  &--have {
+    color: $color-mint;
+    border-color: rgba($color-mint, 0.4);
+    background: rgba($color-mint, 0.08);
+  }
+
+  &--missing {
+    color: $color-gold;
+    border-color: rgba($color-gold, 0.45);
+    border-style: dashed;
+    background: rgba($color-gold, 0.08);
+  }
+}
+
+.match-card__tip {
+  margin-top: 16px;
+  font-size: 13px;
+  transform: translateZ(10px);
+
+  strong {
+    color: $color-paper;
+  }
+}
+
+.auth-float {
+  position: absolute;
+  z-index: 3;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: $color-ink-3;
+  border: 1px solid $color-line;
+  box-shadow: $shadow-float;
+  font-size: 13px;
+  white-space: nowrap;
+
+  &--reply {
+    top: -2%;
+    right: 10%;
+    transform: rotate(4deg);
+
+    b {
+      color: $color-mint;
+    }
+  }
+
+  &--challenge {
+    bottom: 4%;
+    left: 6%;
+    transform: rotate(-5deg);
+
+    b {
+      color: $color-gold;
+    }
+  }
+}
+
+// Right side: the form
+.auth-panel {
+  @include flex-center;
+  padding: $spacing-xl $spacing-lg;
+}
+
+.auth-form {
+  width: 100%;
+  max-width: 400px;
+
+  h2 {
+    font-size: 30px;
+    margin-bottom: 6px;
+  }
+
+  > p {
+    margin-bottom: 28px;
+  }
+
+  .btn {
+    margin-top: $spacing-sm;
+  }
+}
+
+.auth-brand--mobile {
+  display: none;
+  margin-bottom: $spacing-xl;
+
+  @include respond($breakpoint-tablet) {
+    display: flex;
+  }
+}
+
+.auth-alt {
+  margin-top: 22px;
+  text-align: center;
+  font-size: $font-size-sm;
+
+  a {
+    color: $color-gold;
+    font-weight: 700;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// Mobile: form starts at the top so it stays visible when the keyboard opens.
+@include respond($breakpoint-mobile) {
+  .auth-panel {
+    align-items: flex-start;
+    padding: $spacing-xl $spacing-md;
+  }
+
+  .auth-form h2 {
+    font-size: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match-card {
+    transition: none;
+  }
+}

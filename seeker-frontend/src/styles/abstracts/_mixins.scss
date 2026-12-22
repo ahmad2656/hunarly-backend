@@ -1,0 +1,32 @@
+@use "variables" as *;
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin respond($breakpoint) {
+  @media (max-width: $breakpoint) {
+    @content;
+  }
+}
+
+@mixin focus-ring {
+  outline: none;
+  border-color: $color-gold;
+  box-shadow: 0 0 0 4px rgba($color-gold, 0.15);
+}
+
+// Raised gold tile: the signature 3D surface of Hunarly.
+@mixin gold-3d($depth: 4px) {
+  color: $color-ink;
+  background: linear-gradient(180deg, $color-gold-light, $color-gold);
+  box-shadow: 0 $depth 0 $color-gold-shadow;
+}

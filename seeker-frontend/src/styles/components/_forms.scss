@@ -1,0 +1,89 @@
+@use "../abstracts" as *;
+
+.field {
+  margin-bottom: 18px;
+
+  label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: $font-size-sm;
+    font-weight: 600;
+    color: $color-paper;
+  }
+}
+
+.field__control {
+  position: relative;
+}
+
+.field__icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: $color-muted;
+  pointer-events: none;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid $color-line;
+  border-radius: $radius;
+  background: $color-ink-2;
+  color: $color-paper;
+  transition:
+    border-color $transition,
+    box-shadow $transition;
+
+  &::placeholder {
+    color: rgba($color-muted, 0.7);
+  }
+
+  &:focus {
+    @include focus-ring;
+  }
+
+  // Chrome autofill paints inputs white; keep them on the dark theme.
+  &:-webkit-autofill {
+    -webkit-text-fill-color: $color-paper;
+    box-shadow: 0 0 0 100px $color-ink-2 inset;
+  }
+}
+
+.field__control--icon input {
+  padding-left: 44px;
+}
+
+.field__control--toggle input {
+  padding-right: 46px;
+}
+
+.field__toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  padding: 6px;
+  border-radius: $radius-sm;
+  color: $color-muted;
+
+  &:hover {
+    color: $color-paper;
+  }
+}
+
+.field--error input {
+  border-color: $color-error;
+}
+
+.field-error {
+  margin-top: 6px;
+  font-size: $font-size-sm;
+  color: $color-error;
+}

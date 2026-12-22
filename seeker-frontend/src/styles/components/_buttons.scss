@@ -1,0 +1,49 @@
+@use "../abstracts" as *;
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-sm;
+  padding: 14px 20px;
+  border-radius: $radius;
+  font-weight: 700;
+  font-size: $font-size-base;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    border-color $transition;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.btn-primary {
+  @include gold-3d(5px);
+  box-shadow:
+    0 5px 0 $color-gold-shadow,
+    0 12px 24px rgba($color-gold, 0.25);
+
+  &:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow:
+      0 1px 0 $color-gold-shadow,
+      0 6px 14px rgba($color-gold, 0.2);
+  }
+}
+
+.btn-ghost {
+  color: $color-paper;
+  background: $color-ink-3;
+  border: 1px solid $color-line;
+
+  &:hover:not(:disabled) {
+    border-color: $color-gold;
+  }
+}
+
+.btn-block {
+  width: 100%;
+}

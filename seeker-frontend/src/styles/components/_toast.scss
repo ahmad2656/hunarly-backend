@@ -1,0 +1,43 @@
+@use "../abstracts" as *;
+
+// react-hot-toast injects its own default styles at runtime with a single class.
+// Scoping under .toaster gives our rules higher specificity, so no !important.
+.toaster .hunarly-toast {
+  max-width: 380px;
+  padding: 12px 16px;
+  border: 1px solid $color-line;
+  border-radius: 14px;
+  background: $color-ink-3;
+  color: $color-paper;
+  box-shadow: $shadow-float;
+  font-family: $font-body;
+  font-size: $font-size-sm;
+  line-height: 1.4;
+}
+
+.toaster .hunarly-toast--success {
+  border-left: 4px solid $color-mint;
+}
+
+.toaster .hunarly-toast--error {
+  border-left: 4px solid $color-error;
+}
+
+// Two-line toast content: a bold title and a muted detail line.
+.toast-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  strong {
+    font-family: $font-display;
+    font-size: 15px;
+    font-weight: 700;
+    color: $color-paper;
+  }
+
+  span {
+    font-size: 13px;
+    color: $color-muted;
+  }
+}

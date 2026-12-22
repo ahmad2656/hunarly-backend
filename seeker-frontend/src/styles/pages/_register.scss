@@ -1,0 +1,80 @@
+@use "../abstracts" as *;
+@use "login";
+
+// Register showcase: the four steps of Hunarly, stacked in 3D.
+.journey {
+  width: 100%;
+  max-width: 440px;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x, 16deg)) rotateY(var(--tilt-y, -18deg))
+    rotateZ(1deg);
+  transition: transform 0.3s ease-out;
+}
+
+.journey__step {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(340px, calc(100% - 102px));
+  padding: 14px 18px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: linear-gradient(
+    160deg,
+    rgba(33, 44, 74, 0.96),
+    rgba(22, 30, 54, 0.96)
+  );
+  border: 1px solid $color-line;
+  box-shadow:
+    0 22px 40px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  // Each step sits further right and closer to the viewer.
+  &:nth-child(2) {
+    margin-left: 34px;
+    transform: translateZ(24px);
+  }
+
+  &:nth-child(3) {
+    margin-left: 68px;
+    transform: translateZ(48px);
+  }
+
+  &:nth-child(4) {
+    margin-left: 102px;
+    transform: translateZ(72px);
+    border-color: rgba($color-gold, 0.5);
+  }
+
+  h4 {
+    font-family: $font-display;
+    font-size: 15px;
+  }
+
+  p {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+}
+
+.journey__num {
+  @include flex-center;
+  @include gold-3d(3px);
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-family: $font-display;
+  font-weight: 800;
+}
+
+.journey__highlight {
+  color: $color-mint;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey {
+    transition: none;
+  }
+}

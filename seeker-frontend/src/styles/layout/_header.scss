@@ -1,0 +1,216 @@
+@use "../abstracts" as *;
+
+// Logo: the interlocking H mark, with an optional wordmark
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo__mark {
+  flex: none;
+  width: 42px;
+  height: 42px;
+}
+
+.logo__name {
+  font-family: $font-display;
+  font-weight: 700;
+  font-size: 22px;
+  color: $color-paper;
+}
+
+.topbar {
+  position: sticky;
+  top: 16px;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding: 16px 24px 0;
+}
+
+.dock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 22px;
+  background: rgba($color-ink-2, 0.78);
+  backdrop-filter: blur(14px);
+  border: 1px solid $color-line;
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.dock__logo {
+  margin: 0 8px 0 4px;
+
+  .logo__mark {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+.dock__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  color: $color-muted;
+  font-weight: 600;
+  font-size: $font-size-sm;
+  white-space: nowrap;
+  transition:
+    background $transition,
+    color $transition;
+
+  svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    color: $color-paper;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  &.active {
+    @include gold-3d;
+  }
+}
+
+.dock__sep {
+  width: 1px;
+  height: 28px;
+  margin: 0 6px;
+  background: $color-line;
+}
+
+.dock__icon {
+  @include flex-center;
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  color: $color-paper;
+  background: $color-ink-3;
+  border: 1px solid $color-line;
+  transition:
+    border-color $transition,
+    color $transition;
+
+  svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  &:hover,
+  &.active {
+    border-color: $color-gold;
+    color: $color-gold;
+  }
+}
+
+.dock__badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: $radius-pill;
+  border: 2px solid $color-ink-2;
+  background: $color-mint;
+  color: $color-ink;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+// Ring around the avatar shows how complete the profile is.
+.dock__avatar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 3px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: conic-gradient(
+    $color-mint calc(var(--progress, 0) * 1%),
+    rgba(255, 255, 255, 0.1) 0
+  );
+
+  span {
+    @include flex-center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: $color-ink-3;
+    font-weight: 800;
+    font-size: $font-size-sm;
+  }
+}
+
+// Mobile: the dock moves to the bottom, within thumb reach.
+@include respond($breakpoint-mobile) {
+  .topbar {
+    position: fixed;
+    top: auto;
+    bottom: 12px;
+    left: 0;
+    right: 0;
+    padding: 0 12px;
+  }
+
+  .dock {
+    width: 100%;
+    max-width: 480px;
+    justify-content: space-between;
+    gap: 0;
+    padding: 6px;
+  }
+
+  .dock__logo,
+  .dock__sep {
+    display: none;
+  }
+
+  .dock__item {
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px 8px;
+    font-size: 11px;
+  }
+
+  .dock__icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .dock__avatar {
+    width: 42px;
+    height: 42px;
+    margin-left: 0;
+  }
+}
+
+// Very small phones: icons only. Labels stay for screen readers.
+@include respond($breakpoint-small) {
+  .dock__item {
+    padding: 10px 12px;
+  }
+
+  .dock__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
