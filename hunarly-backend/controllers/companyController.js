@@ -2,6 +2,7 @@ const Company = require("../models/Company");
 const asyncHandler = require("../middleware/asyncHandler");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
+const Job = require("../models/Job");
 
 const EDITABLE_FIELDS = [
   "name",
@@ -39,4 +40,23 @@ exports.upsertMyCompany = asyncHandler(async (req, res) => {
   res
     .status(200)
     .json(ApiResponse(200, { company }, "Company saved successfully"));
+});
+
+exports.getCompanyById = asyncHandler(async (req, res) => {
+  const company = await Company.findById(req.params.id).select("-owner");
+  if (!company) throw ApiError(404, "Company not found");
+
+  const jobs = await Job.find({
+    company: company._id,
+    status: "open",
+    $or: [{ deadline: null }, { deadline: { $gte: new Date() } }],
+  })
+    .select(
+      "title location isRemote jobType salaryMin salaryMax skills createdAt",
+    )
+    .sort({ createdAt: -1 });
+
+  res
+    .status(200)
+    .json(ApiResponse(200, { company, jobs }, "Company fetched successfully"));
 });

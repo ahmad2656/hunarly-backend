@@ -2,6 +2,7 @@ const express = require("express");
 const {
   getMyCompany,
   upsertMyCompany,
+  getCompanyById,
 } = require("../controllers/companyController");
 const { uploadLogo } = require("../controllers/uploadController");
 const { companyValidator } = require("../validators/companyValidator");
@@ -13,13 +14,15 @@ const { ROLES } = require("../utils/constants");
 
 const router = express.Router();
 
-router.use(protect, authorize(ROLES.EMPLOYER));
+const employerOnly = [protect, authorize(ROLES.EMPLOYER)];
 
 router
   .route("/me")
-  .get(getMyCompany)
-  .put(companyValidator, validateRequest, upsertMyCompany);
+  .get(employerOnly, getMyCompany)
+  .put(employerOnly, companyValidator, validateRequest, upsertMyCompany);
 
-router.put("/me/logo", logoUpload, uploadLogo);
+router.put("/me/logo", employerOnly, logoUpload, uploadLogo);
+
+router.get("/:id", getCompanyById);
 
 module.exports = router;
