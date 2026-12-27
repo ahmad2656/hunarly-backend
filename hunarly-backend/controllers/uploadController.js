@@ -39,6 +39,42 @@ exports.uploadResume = asyncHandler(async (req, res) => {
     );
 });
 
+exports.uploadAvatar = asyncHandler(async (req, res) => {
+  if (!req.file) throw ApiError(400, "Please attach a photo");
+
+  const profile = await SeekerProfile.findOne({ user: req.user._id });
+  if (!profile) {
+    throw ApiError(
+      400,
+      "Please complete your profile before uploading a photo",
+    );
+  }
+
+  const result = await uploadBuffer(req.file.buffer, {
+    folder: "hunarly/avatars",
+    resource_type: "image",
+    transformation: [
+      { width: 400, height: 400, crop: "fill", gravity: "face" },
+    ],
+  });
+
+  const oldPublicId = profile.avatar?.publicId;
+  profile.avatar = { url: result.secure_url, publicId: result.public_id };
+  await profile.save();
+
+  await deleteFile(oldPublicId, "image");
+
+  res
+    .status(200)
+    .json(
+      ApiResponse(
+        200,
+        { avatar: profile.avatar },
+        "Photo uploaded successfully",
+      ),
+    );
+});
+
 exports.uploadLogo = asyncHandler(async (req, res) => {
   if (!req.file) throw ApiError(400, "Please attach a logo image");
 

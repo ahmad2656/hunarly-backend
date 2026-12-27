@@ -59,6 +59,10 @@ const seekerProfileSchema = new mongoose.Schema(
       url: String,
       publicId: String,
     },
+    avatar: {
+      url: String,
+      publicId: String,
+    },
   },
   { timestamps: true }
 );

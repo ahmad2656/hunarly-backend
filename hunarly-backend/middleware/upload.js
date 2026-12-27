@@ -2,6 +2,7 @@ const multer = require("multer");
 const ApiError = require("../utils/ApiError");
 
 const MB = 1024 * 1024;
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const createUploader = ({ field, maxSizeMB, allowedTypes, typeMessage }) =>
   multer({
@@ -23,8 +24,15 @@ const resumeUpload = createUploader({
 const logoUpload = createUploader({
   field: "logo",
   maxSizeMB: 1,
-  allowedTypes: ["image/jpeg", "image/png", "image/webp"],
+  allowedTypes: IMAGE_TYPES,
   typeMessage: "Logo must be a JPG, PNG or WEBP image",
 });
 
-module.exports = { resumeUpload, logoUpload };
+const avatarUpload = createUploader({
+  field: "avatar",
+  maxSizeMB: 1,
+  allowedTypes: IMAGE_TYPES,
+  typeMessage: "Photo must be a JPG, PNG or WEBP image",
+});
+
+module.exports = { resumeUpload, logoUpload, avatarUpload };
