@@ -1,0 +1,526 @@
+@use "../abstracts" as *;
+
+.profile {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.profile-loading {
+  padding: 80px 0;
+  color: $color-muted;
+  text-align: center;
+}
+
+.profile__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+.profile__form {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.profile__aside {
+  position: sticky;
+  top: 120px;
+  display: grid;
+  gap: 20px;
+}
+
+.profile-card {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid $color-line;
+  border-radius: 20px;
+  background: rgba(30, 40, 67, 0.72);
+}
+
+.profile-card__title {
+  margin: 0;
+  font-family: $font-display;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: $color-paper;
+}
+
+.profile-card__note {
+  margin: 0;
+  color: $color-muted;
+  font-size: $font-size-sm;
+  line-height: 1.5;
+}
+
+.profile-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.profile-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.profile-field__label {
+  font-size: $font-size-sm;
+  font-weight: 600;
+  color: $color-paper;
+}
+
+.profile-field__control {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid $color-line;
+  border-radius: 12px;
+  background: $color-ink-2;
+  color: $color-paper;
+  font: inherit;
+  font-size: 15px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+
+  &::placeholder {
+    color: $color-muted;
+    opacity: 0.7;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $color-gold;
+    box-shadow: 0 0 0 3px rgba(244, 183, 64, 0.18);
+  }
+
+  &--error {
+    border-color: $color-error;
+  }
+}
+
+textarea.profile-field__control {
+  min-height: 110px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+select.profile-field__control {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239AA3BD' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  cursor: pointer;
+
+  option {
+    background: $color-ink-2;
+    color: $color-paper;
+  }
+}
+
+// Tags
+.tag-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tag-field__box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 8px 10px;
+  border: 1px solid $color-line;
+  border-radius: 12px;
+  background: $color-ink-2;
+  cursor: text;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+
+  &:focus-within {
+    border-color: $color-gold;
+    box-shadow: 0 0 0 3px rgba(244, 183, 64, 0.18);
+  }
+
+  &--error {
+    border-color: $color-error;
+  }
+}
+
+.tag-field__input {
+  flex: 1 1 120px;
+  min-width: 0;
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
+  color: $color-paper;
+  font: inherit;
+  font-size: 15px;
+
+  &:focus {
+    outline: none;
+  }
+
+  &::placeholder {
+    color: $color-muted;
+    opacity: 0.7;
+  }
+}
+
+.tag-field__hint {
+  margin: 0;
+  font-size: 13px;
+  color: $color-muted;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid rgba(61, 220, 151, 0.35);
+  border-radius: 999px;
+  background: rgba(61, 220, 151, 0.12);
+  color: $color-mint;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.tag__remove {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(61, 220, 151, 0.2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-gold;
+    outline-offset: 1px;
+  }
+}
+
+// Job type chips
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border: 1px solid $color-line;
+  border-radius: 999px;
+  background: $color-ink-2;
+  color: $color-muted;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background 0.2s;
+
+  &:hover {
+    color: $color-paper;
+    border-color: rgba(244, 183, 64, 0.5);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-gold;
+    outline-offset: 2px;
+  }
+
+  &--active {
+    border-color: $color-gold;
+    background: rgba(244, 183, 64, 0.14);
+    color: $color-gold-light;
+  }
+}
+
+// Save bar
+.profile__actions {
+  position: sticky;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px 14px 20px;
+  border: 1px solid $color-line;
+  border-radius: 16px;
+  background: rgba(22, 30, 54, 0.92);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: $shadow-float;
+}
+
+.profile__status {
+  margin: 0;
+  font-size: $font-size-sm;
+  color: $color-muted;
+
+  &--dirty {
+    color: $color-gold-light;
+  }
+}
+
+// Avatar
+.avatar-card {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+}
+
+.avatar-card__preview {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  overflow: hidden;
+  border: 3px solid $color-gold;
+  border-radius: 50%;
+  background: $color-ink-2;
+  box-shadow: 0 6px 0 $color-gold-shadow;
+}
+
+.avatar-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-card__initials {
+  font-family: $font-display;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: $color-paper;
+}
+
+.avatar-card__body {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+// Icons inside the photo and resume buttons
+.avatar-card__btn,
+.resume-card .btn {
+  gap: 10px;
+  white-space: nowrap;
+
+  svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.avatar-card__btn {
+  justify-self: start;
+}
+
+// Progress ring
+.progress-card {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+
+.progress-ring {
+  --progress: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: conic-gradient(
+    $color-mint calc(var(--progress) * 1%),
+    $color-line 0
+  );
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    background: $color-ink-3;
+  }
+}
+
+.progress-ring__value {
+  position: relative;
+  font-family: $font-display;
+  font-size: 1.375rem;
+  font-weight: 800;
+  color: $color-paper;
+}
+
+.progress-card__list {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    padding-left: 16px;
+    font-size: 13px;
+    color: $color-muted;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0.55em;
+      left: 0;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: $color-gold;
+    }
+  }
+}
+
+// Resume
+.resume-card__file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid $color-line;
+  border-radius: 12px;
+  background: $color-ink-2;
+}
+
+.resume-card__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(244, 183, 64, 0.14);
+  color: $color-gold;
+  font-size: 20px;
+}
+
+.resume-card__name {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: $color-paper;
+}
+
+.resume-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: $color-mint;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Hidden file inputs (resume and photo)
+.resume-card__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  -webkit-clip-path: inset(50%);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Responsive
+@media (max-width: 960px) {
+  .profile__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile__aside {
+    position: static;
+    order: -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .avatar-card {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .profile__aside,
+  .profile-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-card {
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  .profile__actions {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+    text-align: center;
+  }
+}
+
+// Small phones (375px and 320px)
+@media (max-width: 400px) {
+  .avatar-card,
+  .progress-card {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .avatar-card__btn {
+    justify-self: center;
+  }
+
+  .progress-card__list {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .chip {
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+}

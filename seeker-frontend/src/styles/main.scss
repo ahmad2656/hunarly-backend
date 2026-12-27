@@ -3,8 +3,10 @@
 @use "base/animations";
 @use "components/buttons";
 @use "components/forms";
+@use "components/toast";
+@use "components/page-header";
 @use "layout/header";
 @use "layout/grid";
 @use "pages/login";
 @use "pages/register";
-@use "components/toast";
+@use "pages/profile";

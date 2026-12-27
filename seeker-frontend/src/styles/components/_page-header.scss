@@ -1,0 +1,47 @@
+@use "../abstracts" as *;
+
+.page-head--icon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.page-head__text {
+  min-width: 0;
+}
+
+.page-head__icon {
+  flex: none;
+  width: clamp(96px, 5rem + 4vw, 150px);
+  height: auto;
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.35));
+  animation: page-icon-float 5s ease-in-out infinite;
+}
+
+@keyframes page-icon-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+
+  50% {
+    transform: translateY(-8px) rotate(2deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .page-head--icon {
+    gap: 12px;
+  }
+
+  .page-head__icon {
+    width: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-head__icon {
+    animation: none;
+  }
+}

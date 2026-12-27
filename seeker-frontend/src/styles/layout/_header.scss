@@ -1,50 +1,54 @@
 @use "../abstracts" as *;
 
-// Logo: the interlocking H mark, with an optional wordmark
+// Logo
 .logo {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex: none;
 }
 
 .logo__mark {
-  flex: none;
+  display: block;
   width: 42px;
   height: 42px;
 }
 
 .logo__name {
   font-family: $font-display;
-  font-weight: 700;
-  font-size: 22px;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: $color-paper;
 }
 
+// Top bar
 .topbar {
   position: sticky;
   top: 16px;
   z-index: 50;
   display: flex;
   justify-content: center;
-  padding: 16px 24px 0;
+  padding: 0 16px;
+  pointer-events: none;
 }
 
 .dock {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 8px;
-  border-radius: 22px;
-  background: rgba($color-ink-2, 0.78);
-  backdrop-filter: blur(14px);
-  border: 1px solid $color-line;
-  box-shadow:
-    0 20px 40px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  background: rgba(22, 30, 54, 0.9);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: $shadow-float;
+  pointer-events: auto;
 }
 
 .dock__logo {
-  margin: 0 8px 0 4px;
+  padding: 0 8px 0 6px;
 
   .logo__mark {
     width: 34px;
@@ -53,126 +57,171 @@
 }
 
 .dock__item {
-  display: flex;
+  position: relative;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px;
-  border-radius: 14px;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: transparent;
   color: $color-muted;
+  font-family: $font-body;
+  font-size: 15px;
   font-weight: 600;
-  font-size: $font-size-sm;
+  text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
   transition:
-    background $transition,
-    color $transition;
-
-  svg {
-    flex: none;
-    width: 18px;
-    height: 18px;
-  }
+    color 0.2s,
+    background 0.2s,
+    transform 0.15s,
+    box-shadow 0.2s;
 
   &:hover {
     color: $color-paper;
     background: rgba(255, 255, 255, 0.05);
   }
 
+  &:focus-visible {
+    outline: 2px solid $color-gold;
+    outline-offset: 2px;
+  }
+
   &.active {
-    @include gold-3d;
+    background: linear-gradient(180deg, $color-gold-light, $color-gold);
+    color: $color-ink;
+    box-shadow:
+      0 4px 0 $color-gold-shadow,
+      0 10px 20px rgba(244, 183, 64, 0.25);
+    transform: translateY(-2px);
   }
 }
 
+.dock__item--icon {
+  justify-content: center;
+  width: 48px;
+  padding: 0;
+  border-color: $color-line;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.dock__icon {
+  flex: none;
+  font-size: 20px;
+}
+
+// Labels never spill out of their button
+.dock__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .dock__sep {
+  flex: none;
   width: 1px;
   height: 28px;
   margin: 0 6px;
   background: $color-line;
 }
 
-.dock__icon {
-  @include flex-center;
+.dock__badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: $color-error;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 0 0 2px $color-ink-2;
+}
+
+// Avatar with profile progress ring
+.dock__avatar {
+  --progress: 0;
   position: relative;
   flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  color: $color-paper;
-  background: $color-ink-3;
-  border: 1px solid $color-line;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-left: 4px;
+  padding: 3px;
+  border-radius: 50%;
+  background: conic-gradient(
+    $color-mint calc(var(--progress) * 1%),
+    $color-line 0
+  );
+  text-decoration: none;
   transition:
-    border-color $transition,
-    color $transition;
+    transform 0.15s,
+    box-shadow 0.2s;
 
-  svg {
-    width: 19px;
-    height: 19px;
+  &:hover {
+    transform: translateY(-1px);
   }
 
-  &:hover,
+  &:focus-visible {
+    outline: 2px solid $color-gold;
+    outline-offset: 3px;
+  }
+
   &.active {
-    border-color: $color-gold;
-    color: $color-gold;
+    box-shadow: 0 0 0 2px $color-gold;
   }
 }
 
-.dock__badge {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  min-width: 19px;
-  height: 19px;
-  padding: 0 5px;
+.dock__initials {
   display: grid;
   place-items: center;
-  border-radius: $radius-pill;
-  border: 2px solid $color-ink-2;
-  background: $color-mint;
-  color: $color-ink;
-  font-size: 11px;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: $color-ink-3;
+  color: $color-paper;
+  font-family: $font-display;
+  font-size: 15px;
   font-weight: 800;
 }
 
-// Ring around the avatar shows how complete the profile is.
-.dock__avatar {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  padding: 3px;
-  margin-left: 4px;
+.dock__avatar-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 2px solid $color-ink-3;
   border-radius: 50%;
-  background: conic-gradient(
-    $color-mint calc(var(--progress, 0) * 1%),
-    rgba(255, 255, 255, 0.1) 0
-  );
-
-  span {
-    @include flex-center;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    background: $color-ink-3;
-    font-weight: 800;
-    font-size: $font-size-sm;
-  }
+  object-fit: cover;
 }
 
-// Mobile: the dock moves to the bottom, within thumb reach.
-@include respond($breakpoint-mobile) {
+// Mobile: the dock moves to the bottom of the screen
+@media (max-width: 640px) {
   .topbar {
     position: fixed;
     top: auto;
-    bottom: 12px;
-    left: 0;
     right: 0;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: 0;
     padding: 0 12px;
   }
 
   .dock {
-    width: 100%;
-    max-width: 480px;
     justify-content: space-between;
-    gap: 0;
+    gap: 4px;
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
     padding: 6px;
+    border-radius: 20px;
+    background: rgba(22, 30, 54, 0.96);
   }
 
   .dock__logo,
@@ -181,36 +230,80 @@
   }
 
   .dock__item {
+    flex: 1 1 0;
     flex-direction: column;
+    justify-content: center;
     gap: 3px;
-    padding: 7px 8px;
+    min-width: 0;
+    height: 52px;
+    padding: 0 4px;
+    border-radius: 14px;
     font-size: 11px;
+    line-height: 1;
+
+    &.active {
+      box-shadow: 0 3px 0 $color-gold-shadow;
+      transform: none;
+    }
   }
 
   .dock__icon {
-    width: 40px;
-    height: 40px;
+    font-size: 19px;
+  }
+
+  .dock__item--icon {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+
+  .dock__badge {
+    top: 4px;
+    right: 4px;
   }
 
   .dock__avatar {
-    width: 42px;
-    height: 42px;
-    margin-left: 0;
+    width: 44px;
+    height: 44px;
+    margin-left: 2px;
+    padding: 2px;
   }
 }
 
-// Very small phones: icons only. Labels stay for screen readers.
-@include respond($breakpoint-small) {
+// Small phones (375px and similar): smaller labels so "Applications" fits
+@media (max-width: 400px) {
   .dock__item {
-    padding: 10px 12px;
+    font-size: 10px;
+    letter-spacing: -0.01em;
   }
+}
 
+// Very small phones (320px): icons only
+@media (max-width: 360px) {
   .dock__label {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
+    -webkit-clip-path: inset(50%);
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  .dock__item {
+    height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock__item,
+  .dock__avatar {
+    transition: none;
+  }
+
+  .dock__item.active,
+  .dock__avatar:hover {
+    transform: none;
   }
 }
