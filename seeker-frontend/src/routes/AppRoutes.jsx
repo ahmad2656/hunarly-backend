@@ -5,6 +5,7 @@ import Login from "../pages/Login";
 import Register from "../pages/Register";
 import Dashboard from "../pages/Dashboard";
 import Jobs from "../pages/Jobs";
+import JobDetail from "../pages/JobDetail";
 import MyApplications from "../pages/MyApplications";
 import Notifications from "../pages/Notifications";
 import Profile from "../pages/Profile";
@@ -25,6 +26,7 @@ const AppRoutes = () => (
     >
       <Route path="/" element={<Dashboard />} />
       <Route path="/jobs" element={<Jobs />} />
+      <Route path="/jobs/:id" element={<JobDetail />} />
       <Route path="/applications" element={<MyApplications />} />
       <Route path="/notifications" element={<Notifications />} />
       <Route path="/profile" element={<Profile />} />

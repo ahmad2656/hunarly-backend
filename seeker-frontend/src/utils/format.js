@@ -3,3 +3,35 @@ export const formatLabel = (value = "") =>
 
 export const formatSalary = (amount) =>
   `Rs ${Number(amount).toLocaleString("en-PK")}`;
+
+const compactAmount = (amount) =>
+  amount >= 1000 ? `${Math.round(amount / 1000)}k` : String(amount);
+
+export const formatSalaryRange = (min, max) => {
+  if (min == null && max == null) return "";
+  if (max == null || min === max) return `Rs ${compactAmount(min ?? max)}`;
+  return `Rs ${compactAmount(min)}–${compactAmount(max)}`;
+};
+
+export const formatLocation = (job) => {
+  if (!job.isRemote) return formatLabel(job.location);
+  return job.location ? `${formatLabel(job.location)} · Remote` : "Remote";
+};
+
+export const getInitials = (name = "") =>
+  name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
+
+export const formatDate = (value) =>
+  new Date(value).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+
+export const formatReplyTime = (hours) =>
+  hours < 24 ? "within a day" : `in about ${Math.round(hours / 24)} days`;

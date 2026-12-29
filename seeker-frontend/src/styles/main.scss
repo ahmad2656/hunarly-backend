@@ -5,8 +5,14 @@
 @use "components/forms";
 @use "components/toast";
 @use "components/page-header";
+@use "components/job-card";
+@use "components/loader";
+@use "components/not-found";
 @use "layout/header";
 @use "layout/grid";
+@use "layout/footer";
 @use "pages/login";
 @use "pages/register";
 @use "pages/profile";
+@use "pages/jobs";
+@use "pages/job-detail";

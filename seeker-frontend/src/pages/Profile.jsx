@@ -5,6 +5,7 @@ import { z } from "zod";
 import toast from "react-hot-toast";
 import clsx from "clsx";
 import { FiCheck } from "react-icons/fi";
+import Loader from "../components/common/Loader";
 import PageHeader from "../components/common/PageHeader";
 import TagInput from "../components/profile/TagInput";
 import ProfileProgress from "../components/profile/ProfileProgress";
@@ -106,7 +107,7 @@ const Profile = () => {
   };
 
   if (loading) {
-    return <p className="profile-loading">Loading your profile…</p>;
+    return <Loader label="Loading your profile" />;
   }
 
   return (

@@ -1,0 +1,179 @@
+@use "../abstracts" as *;
+
+// Visually hidden but read by screen readers
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  -webkit-clip-path: inset(50%);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Score ring (job match and profile strength)
+.score-ring {
+  --value: 0;
+  --size: 56px;
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: conic-gradient(
+    $color-mint calc(var(--value) * 1%),
+    $color-line 0
+  );
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    background: $color-ink-2;
+  }
+
+  &--lg {
+    --size: 88px;
+
+    &::before {
+      inset: 8px;
+    }
+
+    .score-ring__value {
+      font-size: 19px;
+    }
+  }
+}
+
+.score-ring__value {
+  position: relative;
+  font-family: $font-display;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: $color-paper;
+}
+
+// Company logo
+.company-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid $color-line;
+  border-radius: 14px;
+  background: $color-ink-3;
+  color: $color-gold-light;
+  font-family: $font-display;
+  font-size: 18px;
+  font-weight: 800;
+  object-fit: cover;
+
+  &--lg {
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    font-size: 22px;
+  }
+}
+
+// Job list and card
+.job-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.job-card {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid $color-line;
+  border-radius: 18px;
+  background: rgba(30, 40, 67, 0.72);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+
+  &:hover {
+    border-color: rgba(244, 183, 64, 0.5);
+    box-shadow: $shadow-float;
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-gold;
+    outline-offset: 3px;
+  }
+}
+
+.job-card__top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.job-card__info {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.job-card__title {
+  margin: 0;
+  font-family: $font-display;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: $color-paper;
+}
+
+.job-card__meta {
+  margin: 0;
+  font-size: $font-size-sm;
+  line-height: 1.45;
+  color: $color-muted;
+}
+
+.job-card__view {
+  flex: none;
+  padding: 8px 16px;
+  border: 1px solid $color-line;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: $color-paper;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.job-card:hover .job-card__view {
+  border-color: $color-gold;
+  color: $color-gold-light;
+}
+
+.job-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Tags on job cards and job detail (no remove button, so even padding)
+.job-card__tags .tag,
+.skill-list .tag {
+  padding: 5px 12px;
+}

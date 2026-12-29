@@ -158,11 +158,20 @@ exports.getJobs = asyncHandler(async (req, res) => {
 
 exports.getJobById = asyncHandler(async (req, res) => {
   const job = await Job.findById(req.params.id)
-    .select("-employer")
+    .select("-employer +challenge")
     .populate("company", COMPANY_FIELDS);
   if (!job) throw ApiError(404, "Job not found");
 
-  res.status(200).json(ApiResponse(200, { job }, "Job fetched successfully"));
+  // Questions and answers stay on the server; the page only needs to know one exists.
+  const { challenge, ...publicJob } = job.toObject();
+
+  res.status(200).json(
+    ApiResponse(
+      200,
+      { job: { ...publicJob, hasChallenge: challenge.length > 0 } },
+      "Job fetched successfully",
+    ),
+  );
 });
 
 exports.getJobMatch = asyncHandler(async (req, res) => {

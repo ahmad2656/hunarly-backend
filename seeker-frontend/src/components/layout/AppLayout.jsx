@@ -1,5 +1,6 @@
 import { Outlet } from "react-router-dom";
 import Navbar from "./Navbar";
+import Footer from "./Footer";
 import { ProfileProvider } from "../../context/ProfileContext";
 import { useProfile } from "../../hooks/useProfile";
 
@@ -15,6 +16,7 @@ const Shell = () => {
       <main className="app-main">
         <Outlet />
       </main>
+      <Footer />
     </div>
   );
 };
