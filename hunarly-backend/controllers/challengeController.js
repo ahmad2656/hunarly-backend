@@ -86,9 +86,12 @@ exports.submitChallenge = asyncHandler(async (req, res) => {
   const onTime = elapsedSeconds <= DURATION_SECONDS + GRACE_SECONDS;
 
   const answers = req.body.answers;
-  const correct = onTime
-    ? job.challenge.filter((q, i) => answers[i] === q.correctIndex).length
-    : 0;
+
+  // Only right or wrong per question goes back; the correct options stay on the server.
+  const review = job.challenge.map(
+    (q, i) => onTime && answers[i] === q.correctIndex,
+  );
+  const correct = review.filter(Boolean).length;
 
   attempt.answers = answers;
   attempt.submittedAt = now;
@@ -102,13 +105,11 @@ exports.submitChallenge = asyncHandler(async (req, res) => {
     );
   }
 
-  res
-    .status(200)
-    .json(
-      ApiResponse(
-        200,
-        { score: attempt.score, correct, total: job.challenge.length },
-        "Challenge submitted",
-      ),
-    );
+  res.status(200).json(
+    ApiResponse(
+      200,
+      { score: attempt.score, correct, total: job.challenge.length, review },
+      "Challenge submitted",
+    ),
+  );
 });
