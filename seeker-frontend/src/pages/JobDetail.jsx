@@ -344,6 +344,14 @@ const JobDetail = () => {
                 ? `${job.company.name} usually replies ${formatReplyTime(stats.avgResponseHours)}.`
                 : "Every application on Hunarly gets an answer within 21 days."}
             </p>
+            {job.company?._id && (
+              <Link
+                to={`/companies/${job.company._id}`}
+                className="btn btn-ghost"
+              >
+                About {job.company.name}
+              </Link>
+            )}
           </section>
         </aside>
       </div>

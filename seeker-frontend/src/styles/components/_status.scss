@@ -1,0 +1,107 @@
+@use "../abstracts" as *;
+
+.status-pill {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &--applied {
+    background: rgba(154, 163, 189, 0.16);
+    color: #c9cfe0;
+  }
+
+  &--shortlisted {
+    background: rgba(244, 183, 64, 0.16);
+    color: $color-gold-light;
+  }
+
+  &--interview {
+    background: rgba(120, 160, 255, 0.16);
+    color: #a9c1ff;
+  }
+
+  &--hired {
+    background: rgba(61, 220, 151, 0.16);
+    color: $color-mint;
+  }
+
+  &--rejected,
+  &--closed {
+    background: rgba(255, 107, 107, 0.14);
+    color: #ff8a8a;
+  }
+}
+
+// Step tracker
+.tracker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tracker__step {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: $color-muted;
+  text-align: center;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    right: 50%;
+    width: 100%;
+    height: 2px;
+    background: $color-line;
+  }
+
+  &:first-child::before {
+    display: none;
+  }
+}
+
+.tracker__dot {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid $color-line;
+  border-radius: 50%;
+  background: $color-ink-2;
+}
+
+.tracker__step--done {
+  color: $color-paper;
+
+  &::before {
+    background: $color-mint;
+  }
+
+  .tracker__dot {
+    border-color: $color-mint;
+    background: $color-mint;
+  }
+}
+
+.tracker__step--current .tracker__dot {
+  box-shadow: 0 0 0 5px rgba(61, 220, 151, 0.2);
+}
+
+.tracker--ended {
+  opacity: 0.55;
+
+  .tracker__step--done .tracker__dot {
+    border-color: $color-muted;
+    background: $color-muted;
+  }
+}

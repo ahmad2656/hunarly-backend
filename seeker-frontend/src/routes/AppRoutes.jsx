@@ -8,6 +8,8 @@ import Jobs from "../pages/Jobs";
 import JobDetail from "../pages/JobDetail";
 import MyApplications from "../pages/MyApplications";
 import Notifications from "../pages/Notifications";
+import Challenge from "../pages/Challenge";
+import CompanyPage from "../pages/CompanyPage";
 import Profile from "../pages/Profile";
 import NotFound from "../pages/NotFound";
 
@@ -27,6 +29,8 @@ const AppRoutes = () => (
       <Route path="/" element={<Dashboard />} />
       <Route path="/jobs" element={<Jobs />} />
       <Route path="/jobs/:id" element={<JobDetail />} />
+      <Route path="/jobs/:id/challenge" element={<Challenge />} />
+      <Route path="/companies/:id" element={<CompanyPage />} />
       <Route path="/applications" element={<MyApplications />} />
       <Route path="/notifications" element={<Notifications />} />
       <Route path="/profile" element={<Profile />} />

@@ -177,3 +177,114 @@
 .skill-list .tag {
   padding: 5px 12px;
 }
+
+// Two classes beat the base .tag rule in _profile.scss, which loads later
+.tag.tag--missing {
+  border: 1px dashed rgba(255, 107, 107, 0.55);
+  background: rgba(255, 107, 107, 0.08);
+  color: #ff8a8a;
+}
+
+.tag.tag--plain {
+  border-color: $color-line;
+  background: transparent;
+  color: $color-muted;
+}
+
+// Loading skeleton
+.job-card--skeleton {
+  pointer-events: none;
+}
+
+.skeleton {
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    $color-ink-3 25%,
+    #26314f 50%,
+    $color-ink-3 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shine 1.4s ease-in-out infinite;
+}
+
+.skeleton--ring {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+}
+
+.skeleton--line {
+  height: 12px;
+}
+
+@keyframes skeleton-shine {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+// Empty and error states
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 48px 24px;
+  border: 1px dashed $color-line;
+  border-radius: 20px;
+  text-align: center;
+}
+
+.empty-state__title {
+  margin: 0;
+  font-family: $font-display;
+  font-size: 1.25rem;
+}
+
+.empty-state__text {
+  max-width: 460px;
+  margin: 0;
+  line-height: 1.55;
+  color: $color-muted;
+}
+
+.empty-state .btn {
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .job-card {
+    padding: 16px;
+  }
+
+  .job-card__view {
+    display: none;
+  }
+
+  .score-ring {
+    --size: 48px;
+  }
+
+  .score-ring__value {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+
+  .job-card {
+    transition: none;
+  }
+
+  .job-card:hover {
+    transform: none;
+  }
+}

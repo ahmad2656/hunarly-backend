@@ -8,6 +8,7 @@
 @use "components/job-card";
 @use "components/loader";
 @use "components/not-found";
+@use "components/status";
 @use "layout/header";
 @use "layout/grid";
 @use "layout/footer";
@@ -16,3 +17,7 @@
 @use "pages/profile";
 @use "pages/jobs";
 @use "pages/job-detail";
+@use "pages/challenge";
+@use "pages/applications";
+@use "pages/notifications";
+@use "pages/company";

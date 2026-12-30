@@ -1,0 +1,153 @@
+@use "../abstracts" as *;
+
+.company {
+  display: grid;
+  gap: 20px;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.company__hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  padding: 28px;
+  border: 1px solid $color-line;
+  border-radius: 22px;
+  background: rgba(30, 40, 67, 0.72);
+}
+
+.company__intro {
+  flex: 1 1 320px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.company__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: $font-display;
+  font-size: $font-size-xl;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.company__verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(61, 220, 151, 0.14);
+  color: $color-mint;
+  font-family: $font-body;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.company__meta {
+  margin: 0;
+  font-size: $font-size-sm;
+  color: $color-muted;
+}
+
+.company__website {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: $color-mint;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.company__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    gap: 2px;
+    padding: 18px 20px;
+    border: 1px solid $color-line;
+    border-radius: 18px;
+    background: rgba(30, 40, 67, 0.72);
+  }
+
+  b {
+    font-family: $font-display;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: $color-paper;
+  }
+
+  span {
+    font-size: 13px;
+    color: $color-muted;
+  }
+}
+
+.company__grid {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.company__about {
+  position: sticky;
+  top: 120px;
+}
+
+.company__description {
+  margin: 0;
+  line-height: 1.65;
+  white-space: pre-line;
+  color: $color-paper;
+}
+
+.company__jobs-title {
+  margin: 0 0 12px;
+  font-family: $font-display;
+  font-size: 1.25rem;
+}
+
+@media (max-width: 960px) {
+  .company__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .company__about {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .company__hero {
+    padding: 20px;
+  }
+
+  .company__stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -41,3 +41,13 @@
     color: $color-muted;
   }
 }
+.toaster .hunarly-toast--info {
+  border-left: 4px solid $color-gold;
+
+  svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: $color-gold;
+  }
+}
