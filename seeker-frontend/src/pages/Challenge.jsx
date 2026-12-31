@@ -263,37 +263,53 @@ const Challenge = () => {
     );
   }
 
-  if (phase === "result") {
+   if (phase === "result") {
     return (
       <section className="challenge">
         <div className="panel challenge-result">
-          <MatchRing
-            value={result.score}
-            size="lg"
-            label={`Challenge score ${result.score}%`}
-          />
+          <MatchRing value={result.score} size="lg" label={`Challenge score ${result.score}%`} />
           <h1 className="challenge__title">
-            {result.timedOut
-              ? "Time is up"
-              : `${result.correct} of ${result.total} correct`}
+            {result.timedOut ? "Time is up" : `${result.correct} of ${result.total} correct`}
           </h1>
           <p className="panel__text">
             {result.timedOut
               ? "The challenge closed after 5 minutes, so it was saved with a score of 0. You can still apply."
               : resultMessage(result.score)}
           </p>
+
+          {result.review && (
+            <ol className="challenge-review" aria-label="Your answers">
+              {questions.map((q, i) => {
+                const isCorrect = result.review[i];
+                const picked = result.answers[i];
+                return (
+                  <li
+                    key={i}
+                    className={clsx("challenge-review__item", isCorrect ? "is-correct" : "is-wrong")}
+                  >
+                    <span className="challenge-review__icon" aria-hidden="true">
+                      {isCorrect ? <FiCheck /> : <FiX />}
+                    </span>
+                    <span className="challenge-review__body">
+                      <span className="challenge-review__question">
+                        {i + 1}. {q.question}
+                      </span>
+                      <span className="challenge-review__answer">
+                        {picked === UNANSWERED ? "Skipped" : `Your answer: ${q.options[picked]}`}
+                      </span>
+                    </span>
+                    <span className="sr-only">{isCorrect ? "Correct" : "Incorrect"}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+
           <div className="challenge__actions">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={handleApply}
-              disabled={applying}
-            >
+            <button type="button" className="btn btn-primary" onClick={handleApply} disabled={applying}>
               {applying ? "Applying…" : "Apply now"}
             </button>
-            <Link to={`/jobs/${id}`} className="btn btn-ghost">
-              Back to job
-            </Link>
+            <Link to={`/jobs/${id}`} className="btn btn-ghost">Back to job</Link>
           </div>
         </div>
       </section>

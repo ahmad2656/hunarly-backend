@@ -257,6 +257,11 @@
   text-decoration: none;
 }
 
+.empty-state .nf-art {
+  width: min(240px, 100%);
+  margin-bottom: 0;
+}
+
 @media (max-width: 640px) {
   .job-card {
     padding: 16px;

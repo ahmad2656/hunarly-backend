@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { FiSearch } from "react-icons/fi";
 import PageHeader from "../components/common/PageHeader";
 import EmptyState from "../components/common/EmptyState";
 import JobCard, { JobCardSkeleton } from "../components/jobs/JobCard";
+import JobInsights from "../components/jobs/JobInsights";
+import SalaryRange from "../components/jobs/SalaryRange";
 import jobsIcon from "../assets/icons/jobs.webp";
 import { getJobs } from "../services/jobService";
 import { getErrorMessage } from "../services/api";
@@ -11,8 +13,16 @@ import { JOB_TYPES } from "../utils/constants";
 import { formatLabel } from "../utils/format";
 
 const PAGE_SIZE = 10;
-const FILTER_KEYS = ["search", "location", "jobType", "remote", "minSalary"];
-const SALARY_OPTIONS = [50000, 100000, 150000, 200000];
+const FILTER_KEYS = [
+  "search",
+  "location",
+  "jobType",
+  "remote",
+  "minSalary",
+  "maxSalary",
+];
+
+const toNumber = (value) => (value ? Number(value) : null);
 
 const Jobs = () => {
   const [params, setParams] = useSearchParams();
@@ -54,19 +64,32 @@ const Jobs = () => {
     };
   }, [query]);
 
-  const setFilters = (changes) => {
-    const next = new URLSearchParams(params);
-    Object.entries(changes).forEach(([key, value]) => {
-      if (value) next.set(key, value);
-      else next.delete(key);
-    });
-    next.delete("page");
-    setParams(next);
-  };
+  const setFilters = useCallback(
+    (changes) => {
+      setParams((prev) => {
+        const next = new URLSearchParams(prev);
+        Object.entries(changes).forEach(([key, value]) => {
+          if (value) next.set(key, value);
+          else next.delete(key);
+        });
+        next.delete("page");
+        return next;
+      });
+    },
+    [setParams],
+  );
 
   const handleSearch = (e) => {
     e.preventDefault();
     setFilters({ search: search.trim(), location: location.trim() });
+  };
+
+  // Clicking a popular skill or city fills the matching box and applies it.
+  const quickFilter = (changes) => {
+    if (changes.search !== undefined) setSearch(changes.search);
+    if (changes.location !== undefined) setLocation(changes.location);
+    setFilters(changes);
+    window.scrollTo({ top: 0 });
   };
 
   const clearFilters = () => {
@@ -122,70 +145,66 @@ const Jobs = () => {
       </form>
 
       <div className="jobs-layout">
-        <aside className="jobs-filters" aria-labelledby="filters-title">
-          <h2 id="filters-title" className="jobs-filters__title">
-            Filters
-          </h2>
+        <div className="jobs-side">
+          <aside className="jobs-filters" aria-labelledby="filters-title">
+            <h2 id="filters-title" className="jobs-filters__title">
+              Filters
+            </h2>
 
-          <div className="profile-field">
-            <label htmlFor="filter-type" className="profile-field__label">
-              Job type
-            </label>
-            <select
-              id="filter-type"
-              className="profile-field__control"
-              value={params.get("jobType") || ""}
-              onChange={(e) => setFilters({ jobType: e.target.value })}
-            >
-              <option value="">Any type</option>
-              {JOB_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {formatLabel(type)}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div className="profile-field">
+              <label htmlFor="filter-type" className="profile-field__label">
+                Job type
+              </label>
+              <select
+                id="filter-type"
+                className="profile-field__control"
+                value={params.get("jobType") || ""}
+                onChange={(e) => setFilters({ jobType: e.target.value })}
+              >
+                <option value="">Any type</option>
+                {JOB_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {formatLabel(type)}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div className="profile-field">
-            <label htmlFor="filter-salary" className="profile-field__label">
-              Salary up to at least
-            </label>
-            <select
-              id="filter-salary"
-              className="profile-field__control"
-              value={params.get("minSalary") || ""}
-              onChange={(e) => setFilters({ minSalary: e.target.value })}
-            >
-              <option value="">Any salary</option>
-              {SALARY_OPTIONS.map((amount) => (
-                <option key={amount} value={amount}>
-                  Rs {amount / 1000}k a month
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={params.get("remote") === "true"}
-              onChange={(e) =>
-                setFilters({ remote: e.target.checked ? "true" : "" })
-              }
+            <SalaryRange
+              minValue={toNumber(params.get("minSalary"))}
+              maxValue={toNumber(params.get("maxSalary"))}
+              onCommit={setFilters}
             />
-            Remote jobs only
-          </label>
 
-          {hasFilters && (
-            <button
-              type="button"
-              className="jobs-filters__clear"
-              onClick={clearFilters}
-            >
-              Clear all filters
-            </button>
-          )}
-        </aside>
+            <label className="check">
+              Remote jobs only
+              <input
+                type="checkbox"
+                role="switch"
+                checked={params.get("remote") === "true"}
+                onChange={(e) =>
+                  setFilters({ remote: e.target.checked ? "true" : "" })
+                }
+              />
+            </label>
+
+            {hasFilters && (
+              <button
+                type="button"
+                className="jobs-filters__clear"
+                onClick={clearFilters}
+              >
+                Clear all filters
+              </button>
+            )}
+          </aside>
+
+          <JobInsights
+            onPick={quickFilter}
+            activeSearch={params.get("search")}
+            activeLocation={params.get("location")}
+          />
+        </div>
 
         <div className="jobs-results">
           {loading && (
@@ -202,10 +221,11 @@ const Jobs = () => {
 
           {!loading && !error && jobs.length === 0 && (
             <EmptyState
+              art
               title="No jobs found"
               text={
                 hasFilters
-                  ? "Try another word or remove a filter."
+                  ? "No open job matches these filters yet. Try a wider salary range or remove a filter."
                   : "New jobs will show here as soon as employers post them."
               }
             />

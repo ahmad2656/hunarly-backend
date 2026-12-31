@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-const NotFoundArt = () => (
+export const NotFoundArt = () => (
   <svg
     className="nf-art"
     viewBox="0 0 320 240"

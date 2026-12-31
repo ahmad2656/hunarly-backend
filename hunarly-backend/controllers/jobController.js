@@ -117,7 +117,8 @@ exports.deleteJob = asyncHandler(async (req, res) => {
 });
 
 exports.getJobs = asyncHandler(async (req, res) => {
-  const { search, location, jobType, skills, remote, minSalary } = req.query;
+  const { search, location, jobType, skills, remote, minSalary, maxSalary } =
+    req.query;
 
   const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
   const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 50);
@@ -131,7 +132,9 @@ exports.getJobs = asyncHandler(async (req, res) => {
   if (location) filter.location = location.trim().toLowerCase();
   if (jobType) filter.jobType = jobType;
   if (remote === "true") filter.isRemote = true;
+  // A job fits a salary range when its own range overlaps it.
   if (minSalary) filter.salaryMax = { $gte: Number(minSalary) };
+  if (maxSalary) filter.salaryMin = { $lte: Number(maxSalary) };
   if (skills) filter.skills = { $in: normalizeList(skills.split(",")) };
 
   const [jobs, total] = await Promise.all([
@@ -165,13 +168,15 @@ exports.getJobById = asyncHandler(async (req, res) => {
   // Questions and answers stay on the server; the page only needs to know one exists.
   const { challenge, ...publicJob } = job.toObject();
 
-  res.status(200).json(
-    ApiResponse(
-      200,
-      { job: { ...publicJob, hasChallenge: challenge.length > 0 } },
-      "Job fetched successfully",
-    ),
-  );
+  res
+    .status(200)
+    .json(
+      ApiResponse(
+        200,
+        { job: { ...publicJob, hasChallenge: challenge.length > 0 } },
+        "Job fetched successfully",
+      ),
+    );
 });
 
 exports.getJobMatch = asyncHandler(async (req, res) => {
@@ -278,4 +283,35 @@ exports.getSimilarJobs = asyncHandler(async (req, res) => {
   res
     .status(200)
     .json(ApiResponse(200, { jobs: similar }, "Similar jobs fetched"));
+});
+
+exports.getJobStats = asyncHandler(async (req, res) => {
+  const match = activeJobFilter();
+
+  const [skills, cities] = await Promise.all([
+    Job.aggregate([
+      { $match: match },
+      { $unwind: "$skills" },
+      { $group: { _id: "$skills", count: { $sum: 1 } } },
+      { $sort: { count: -1, _id: 1 } },
+      { $limit: 10 },
+    ]),
+    Job.aggregate([
+      { $match: { ...match, location: { $nin: [null, ""] } } },
+      { $group: { _id: "$location", count: { $sum: 1 } } },
+      { $sort: { count: -1, _id: 1 } },
+      { $limit: 6 },
+    ]),
+  ]);
+
+  res.status(200).json(
+    ApiResponse(
+      200,
+      {
+        skills: skills.map((s) => ({ name: s._id, count: s.count })),
+        cities: cities.map((c) => ({ name: c._id, count: c.count })),
+      },
+      "Job stats fetched",
+    ),
+  );
 });

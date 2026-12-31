@@ -9,6 +9,7 @@ const {
   getJobMatch,
   getRecommendedJobs,
   getSimilarJobs,
+  getJobStats,
 } = require("../controllers/jobController");
 const {
   createJobValidator,
@@ -28,6 +29,7 @@ const employerOnly = [protect, authorize(ROLES.EMPLOYER)];
 const seekerOnly = [protect, authorize(ROLES.SEEKER)];
 
 router.get("/", getJobs);
+router.get("/stats", getJobStats);
 router.post("/", employerOnly, createJobValidator, validateRequest, createJob);
 
 router.get("/mine", employerOnly, getMyJobs);
